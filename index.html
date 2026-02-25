@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>צהרון - איסוף ילדים</title>
+  <style>
+    :root {
+      --primary: #4A90D9;
+      --primary-dark: #357ABD;
+      --green: #27AE60;
+      --green-light: #E8F8F0;
+      --green-border: #2ECC71;
+      --bg: #F0F2F5;
+      --card: #FFFFFF;
+      --text: #1A1A2E;
+      --text-secondary: #6B7280;
+      --text-light: #9CA3AF;
+      --border: #E5E7EB;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 20px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(74,144,217,0.3);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-logo {
+      font-size: 26px;
+    }
+
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: white;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      min-width: 55px;
+      text-align: left;
+    }
+
+    .calendar-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-nav {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .cal-nav:active { background: rgba(255,255,255,0.35); }
+
+    .calendar-strip {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      padding: 2px;
+    }
+
+    .cal-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0;
+      min-width: 48px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .cal-day:active { transform: scale(0.95); }
+
+    .cal-day.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .cal-day .day-name {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .cal-day.active .day-name { opacity: 1; }
+
+    .cal-day .day-num {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .cal-day .day-month {
+      font-size: 9px;
+      font-weight: 500;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .cal-day.active .day-month { opacity: 1; }
+
+    .cal-day.today::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    .content {
+      padding: 16px;
+      padding-bottom: 100px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gan-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: all 0.35s ease;
+      border: 2px solid transparent;
+    }
+
+    .gan-card.completed {
+      border-color: var(--green-border);
+      background: var(--green-light);
+    }
+
+    .gan-card.completed .gan-header { background: var(--green); color: white; }
+    .gan-card.completed .gan-badge { background: rgba(255,255,255,0.25); color: white; }
+    .gan-card.completed .gan-chevron { color: white; }
+
+    .gan-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      gap: 12px;
+    }
+
+    .gan-header:active { opacity: 0.85; }
+
+    .gan-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #EBF5FB, #D6EAF8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .gan-card.completed .gan-icon {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .gan-info { flex: 1; min-width: 0; }
+
+    .gan-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .gan-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gan-card.completed .gan-meta { color: rgba(255,255,255,0.8); }
+
+    .gan-badge {
+      background: #EBF5FB;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .gan-chevron {
+      color: var(--text-light);
+      transition: transform 0.3s ease;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .gan-card.open .gan-chevron { transform: rotate(90deg); }
+
+    .gan-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .gan-body-inner {
+      padding: 0 16px 14px;
+    }
+
+    .gan-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .detail-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #F3F4F6;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .gan-card.completed .detail-chip {
+      background: rgba(39,174,96,0.1);
+      color: #1B7A42;
+    }
+
+    .detail-chip .chip-icon { font-size: 14px; }
+
+    .waze-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #33CCFF;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .waze-btn:active { transform: scale(0.96); opacity: 0.9; }
+
+    .schedule-note {
+      background: #FFF8E1;
+      border: 1px solid #FFE082;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #F57F17;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .child-list { list-style: none; }
+
+    .child-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      transition: opacity 0.2s;
+    }
+
+    .child-item:last-child { border-bottom: none; }
+
+    .child-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border: 2.5px solid #D1D5DB;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      background: white;
+    }
+
+    .child-checkbox:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .child-checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .child-item.checked .child-name {
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .child-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFECD2, #FCB69F);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #E17055;
+      flex-shrink: 0;
+    }
+
+    .child-name {
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .summary-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      z-index: 100;
+    }
+
+    .summary-stats {
+      display: flex;
+      gap: 16px;
+    }
+
+    .stat { text-align: center; }
+    .stat-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 10px; color: var(--text-secondary); font-weight: 500; }
+
+    .stat.done .stat-value { color: var(--green); }
+
+    .reset-btn {
+      background: none;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:active { background: var(--bg); transform: scale(0.96); }
+
+    .all-done {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      animation: popIn 0.5s ease;
+    }
+
+    .all-done.show { display: block; }
+
+    .all-done-icon { font-size: 64px; margin-bottom: 12px; }
+    .all-done-text { font-size: 22px; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+    .all-done-sub { font-size: 14px; color: var(--text-secondary); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .avatar-colors {
+      --c1: linear-gradient(135deg, #FFECD2, #FCB69F);
+      --c2: linear-gradient(135deg, #A1C4FD, #C2E9FB);
+      --c3: linear-gradient(135deg, #D4FC79, #96E6A1);
+      --c4: linear-gradient(135deg, #FCCB90, #D57EEB);
+      --c5: linear-gradient(135deg, #E0C3FC, #8EC5FC);
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>🚐 צהרון</h1>
+    <span class="header-logo" id="headerDate"></span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-text" id="progressText">0/0</span>
+  </div>
+  <div class="calendar-row">
+    <button class="cal-nav" onclick="changeWeek(1)" aria-label="שבוע הבא">▶</button>
+    <div class="calendar-strip" id="calendarStrip"></div>
+    <button class="cal-nav" onclick="changeWeek(-1)" aria-label="שבוע קודם">◀</button>
+  </div>
+</div>
+
+<div class="content" id="content">
+  <div class="section-title" id="sectionTitle"></div>
+  <div id="ganList"></div>
+  <div class="all-done" id="allDone">
+    <div class="all-done-icon">🎉</div>
+    <div class="all-done-text">כל הילדים נאספו!</div>
+    <div class="all-done-sub">אפשר לנשום בשקט</div>
+  </div>
+</div>
+
+<div class="summary-bar">
+  <div class="summary-stats">
+    <div class="stat">
+      <div class="stat-value" id="totalChildren">0</div>
+      <div class="stat-label">ילדים</div>
+    </div>
+    <div class="stat done">
+      <div class="stat-value" id="collectedChildren">0</div>
+      <div class="stat-label">נאספו</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="totalGans">0</div>
+      <div class="stat-label">גנים</div>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetDay()">🔄 אפס יום</button>
+</div>
+
+<script>
+const GANIM = [
+  {
+    "name": "גן צאלים",
+    "children": ["נדב", "שיילי"],
+    "location_notes": "לכיש 15, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%9C%D7%9B%D7%99%D7%A9%2015%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן אילנות",
+    "children": ["גפן", "שוהם", "אילה", "לביא"],
+    "location_notes": "האפרסמון 1, חדרה (ליד Energybox)",
+    "floor": "1",
+    "entrance_code": "6161*",
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%94%D7%90%D7%A4%D7%A8%D7%A1%D7%9E%D7%95%D7%9F%201%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן ארגמן",
+    "children": ["גלי", "ליטל"],
+    "location_notes": "שדרות אלכסנדר 10, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%A9%D7%93%D7%A8%D7%95%D7%AA%20%D7%90%D7%9C%D7%9B%D7%A1%D7%A0%D7%93%D7%A8%2010%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן קידרון",
+    "children": ["מיכאלה"],
+    "location_notes": "שניר 6, חדרה (הצלצול העליון)",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%A9%D7%A0%D7%99%D7%A8%206%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן אילון",
+    "children": ["תום", "הילי"],
+    "location_notes": "שניר 6, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%A9%D7%A0%D7%99%D7%A8%206%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן ברקן",
+    "children": ["עידו", "דין", "אביתר", "איתן", "דור", "גל"],
+    "location_notes": "לכיש 4, חדרה",
+    "floor": "2",
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%9C%D7%9B%D7%99%D7%A9%204%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן שחק",
+    "children": ["יאיר", "נוע"],
+    "location_notes": "לכיש 4, חדרה",
+    "floor": "1",
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%9C%D7%9B%D7%99%D7%A9%204%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן אודם",
+    "children": ["נועה", "מישל", "גליה"],
+    "location_notes": "נתיבות 7, חדרה (בדניה ליד בית ספר מוריה)",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": "ביום חמישי יש לאסוף את שירה",
+    "waze_link": "https://waze.com/ul?q=%D7%A0%D7%AA%D7%99%D7%91%D7%95%D7%AA%207%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן לוטם",
+    "children": ["אמילי"],
+    "location_notes": "נחל פרת 2, חדרה (איפה שהיה פעם טיומה)",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%A0%D7%97%D7%9C%20%D7%A4%D7%A8%D7%AA%202%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן שלדג",
+    "children": ["אלון"],
+    "location_notes": "ההגנה 25, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%94%D7%94%D7%92%D7%A0%D7%94%2025%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן הדר",
+    "children": ["אורי"],
+    "location_notes": "חנה סנש 2, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%97%D7%A0%D7%94%20%D7%A1%D7%A0%D7%A9%202%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "גן גליל",
+    "children": ["גיא"],
+    "location_notes": "חנה סנש 2, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": "https://waze.com/ul?q=%D7%97%D7%A0%D7%94%20%D7%A1%D7%A0%D7%A9%202%2C%20%D7%97%D7%93%D7%A8%D7%94&navigate=yes"
+  },
+  {
+    "name": "בית ספר הפאק",
+    "children": ["יאן", "לני"],
+    "location_notes": null,
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": null
+  },
+  {
+    "name": "בית ספר הלב",
+    "children": ["מוריה", "אלינה"],
+    "location_notes": null,
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null,
+    "waze_link": null
+  }
+];
+
+const HEB_DAYS = ['יום א׳', 'יום ב׳', 'יום ג׳', 'יום ד׳', 'יום ה׳', 'יום ו׳', 'שבת'];
+const HEB_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+const AVATAR_GRADIENTS = [
+  'linear-gradient(135deg, #FFECD2, #FCB69F)',
+  'linear-gradient(135deg, #A1C4FD, #C2E9FB)',
+  'linear-gradient(135deg, #D4FC79, #96E6A1)',
+  'linear-gradient(135deg, #FCCB90, #D57EEB)',
+  'linear-gradient(135deg, #E0C3FC, #8EC5FC)',
+  'linear-gradient(135deg, #F5F7FA, #C3CFE2)',
+  'linear-gradient(135deg, #FDDB92, #D1FDFF)',
+];
+const AVATAR_COLORS = ['#E17055', '#0984E3', '#00B894', '#A855F7', '#6C5CE7', '#636E72', '#E67E22'];
+
+let selectedDate = new Date();
+let weekOffset = 0;
+let state = {};
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function hasStorage() {
+  try {
+    localStorage.setItem('_test', '1');
+    localStorage.removeItem('_test');
+    return true;
+  } catch(e) { return false; }
+}
+
+function loadState() {
+  try {
+    if (!hasStorage()) return;
+    var saved = localStorage.getItem('zaharon_state');
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      var today = dateKey(new Date());
+      Object.keys(parsed).forEach(function(k) { if (k !== today) delete parsed[k]; });
+      state = parsed;
+    }
+  } catch(e) { state = {}; }
+}
+
+function saveState() {
+  try {
+    if (hasStorage()) {
+      localStorage.setItem('zaharon_state', JSON.stringify(state));
+    }
+  } catch(e) {}
+}
+
+function getChecked(dateStr, ganIdx, childIdx) {
+  if (!state[dateStr]) return false;
+  if (!state[dateStr][ganIdx]) return false;
+  return state[dateStr][ganIdx][childIdx] || false;
+}
+
+function setChecked(dateStr, ganIdx, childIdx, val) {
+  if (!state[dateStr]) state[dateStr] = {};
+  if (!state[dateStr][ganIdx]) state[dateStr][ganIdx] = {};
+  state[dateStr][ganIdx][childIdx] = val;
+  saveState();
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  buildCalendar();
+}
+
+function buildCalendar() {
+  const strip = document.getElementById('calendarStrip');
+  strip.innerHTML = '';
+  const today = new Date();
+  const startOfWeek = new Date(today);
+  const dayOfWeek = today.getDay();
+  startOfWeek.setDate(today.getDate() - dayOfWeek + (weekOffset * 7));
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    if (d.getDay() === 6) continue;
+
+    const div = document.createElement('div');
+    div.className = 'cal-day';
+    if (d.toDateString() === today.toDateString()) div.classList.add('today');
+    if (d.toDateString() === selectedDate.toDateString()) div.classList.add('active');
+
+    div.innerHTML = `
+      <span class="day-name">${HEB_DAYS[d.getDay()]}</span>
+      <span class="day-num">${d.getDate()}</span>
+      <span class="day-month">${HEB_MONTHS[d.getMonth()]}</span>
+    `;
+    div.addEventListener('click', () => {
+      selectedDate = new Date(d);
+      buildCalendar();
+      renderGanim();
+    });
+    strip.appendChild(div);
+  }
+}
+
+function renderGanim() {
+  const dk = dateKey(selectedDate);
+  const list = document.getElementById('ganList');
+  const allDone = document.getElementById('allDone');
+  const title = document.getElementById('sectionTitle');
+  const today = new Date();
+
+  const dayStr = selectedDate.toDateString() === today.toDateString()
+    ? 'היום'
+    : `${HEB_DAYS[selectedDate.getDay()]} ${selectedDate.getDate()} ${HEB_MONTHS[selectedDate.getMonth()]}`;
+
+  document.getElementById('headerDate').textContent = dayStr;
+  title.innerHTML = `🏫 גנים לאיסוף · <span style="color:var(--primary)">${dayStr}</span>`;
+
+  list.innerHTML = '';
+  let totalC = 0, collectedC = 0, completedGans = 0;
+
+  GANIM.forEach((gan, gi) => {
+    const childCount = gan.children.length;
+    let checkedCount = 0;
+    gan.children.forEach((_, ci) => { if (getChecked(dk, gi, ci)) checkedCount++; });
+    const isComplete = checkedCount === childCount;
+
+    totalC += childCount;
+    collectedC += checkedCount;
+    if (isComplete) completedGans++;
+
+    const card = document.createElement('div');
+    card.className = 'gan-card' + (isComplete ? ' completed' : '');
+    card.id = `gan-${gi}`;
+
+    let detailsHtml = '';
+    if (gan.location_notes) detailsHtml += `<span class="detail-chip"><span class="chip-icon">📍</span>${gan.location_notes}</span>`;
+    if (gan.floor) detailsHtml += `<span class="detail-chip"><span class="chip-icon">🏢</span>קומה ${gan.floor}</span>`;
+    if (gan.entrance_code) detailsHtml += `<span class="detail-chip"><span class="chip-icon">🔑</span>${gan.entrance_code}</span>`;
+    if (gan.waze_link) detailsHtml += `<a href="${gan.waze_link}" target="_blank" class="waze-btn"><span>🧭</span>נווט עם Waze</a>`;
+
+    let scheduleHtml = '';
+    if (gan.schedule_notes) {
+      scheduleHtml = `<div class="schedule-note"><span>📌</span>${gan.schedule_notes}</div>`;
+    }
+
+    let childrenHtml = '';
+    gan.children.forEach((child, ci) => {
+      const checked = getChecked(dk, gi, ci);
+      const colorIdx = (gi + ci) % AVATAR_GRADIENTS.length;
+      childrenHtml += `
+        <li class="child-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" class="child-checkbox" 
+                 data-gan="${gi}" data-child="${ci}"
+                 ${checked ? 'checked' : ''}
+                 onchange="toggleChild(this)">
+          <div class="child-avatar" style="background:${AVATAR_GRADIENTS[colorIdx]};color:${AVATAR_COLORS[colorIdx]}">
+            ${child.charAt(0)}
+          </div>
+          <span class="child-name">${child}</span>
+        </li>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="gan-header" onclick="toggleGan(${gi})">
+        <div class="gan-icon">${isComplete ? '✅' : '🏫'}</div>
+        <div class="gan-info">
+          <div class="gan-name">${gan.name}</div>
+          <div class="gan-meta">
+            ${gan.location_notes ? '<span>📍 ' + gan.location_notes + '</span>' : ''}
+          </div>
+        </div>
+        <span class="gan-badge">${checkedCount}/${childCount}</span>
+        <span class="gan-chevron">◀</span>
+      </div>
+      <div class="gan-body" id="ganBody-${gi}">
+        <div class="gan-body-inner">
+          ${detailsHtml ? '<div class="gan-details">' + detailsHtml + '</div>' : ''}
+          ${scheduleHtml}
+          <ul class="child-list">${childrenHtml}</ul>
+        </div>
+      </div>
+    `;
+
+    list.appendChild(card);
+  });
+
+  document.getElementById('totalChildren').textContent = totalC;
+  document.getElementById('collectedChildren').textContent = collectedC;
+  document.getElementById('totalGans').textContent = GANIM.length;
+
+  const pct = totalC > 0 ? Math.round((collectedC / totalC) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${collectedC}/${totalC}`;
+
+  allDone.className = 'all-done' + (collectedC === totalC && totalC > 0 ? ' show' : '');
+}
+
+function toggleGan(gi) {
+  const card = document.getElementById(`gan-${gi}`);
+  const body = document.getElementById(`ganBody-${gi}`);
+  const isOpen = card.classList.contains('open');
+
+  document.querySelectorAll('.gan-card.open').forEach(c => {
+    c.classList.remove('open');
+    c.querySelector('.gan-body').style.maxHeight = '0';
+  });
+
+  if (!isOpen) {
+    card.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+function toggleChild(el) {
+  const gi = parseInt(el.dataset.gan);
+  const ci = parseInt(el.dataset.child);
+  const dk = dateKey(selectedDate);
+  setChecked(dk, gi, ci, el.checked);
+  renderGanim();
+
+  const card = document.getElementById(`gan-${gi}`);
+  const body = document.getElementById(`ganBody-${gi}`);
+  card.classList.add('open');
+  body.style.maxHeight = body.scrollHeight + 'px';
+}
+
+function resetDay() {
+  const dk = dateKey(selectedDate);
+  if (confirm('לאפס את כל הסימונים של היום?')) {
+    delete state[dk];
+    saveState();
+    renderGanim();
+  }
+}
+
+try {
+  loadState();
+  buildCalendar();
+  renderGanim();
+} catch(e) {
+  document.getElementById('ganList').innerHTML =
+    '<div style="padding:20px;color:red;text-align:center;">' + e.message + '</div>';
+}
+</script>
+
+</body>
+</html>

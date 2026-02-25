@@ -1,0 +1,114 @@
+[
+  {
+    "name": "גן צהלים",
+    "children": ["נדב", "שילי"],
+    "location_notes": "לכיש 15, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן אילנות",
+    "children": ["גפן", "שוהם", "אילה", "לביא"],
+    "location_notes": "האפרסמון 1, חדרה (ליד Energybox)",
+    "floor": "1",
+    "entrance_code": "6161*",
+    "schedule_notes": null
+  },
+  {
+    "name": "גן ארגמן",
+    "children": ["גלי", "ליטל"],
+    "location_notes": "שדרות אלכסנדר 10, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן קדרון",
+    "children": ["מיכאלה"],
+    "location_notes": "שניר 6, חדרה (הצלצול העליון)",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן אילון",
+    "children": ["תום", "הילי"],
+    "location_notes": "שניר 6, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן ברגן",
+    "children": ["עידו", "דין", "אביתר", "איתן", "דור", "גל"],
+    "location_notes": "לכיש 4, חדרה",
+    "floor": "2",
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן שחק",
+    "children": ["יאיר", "נוע"],
+    "location_notes": "לכיש 4, חדרה",
+    "floor": "1",
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן עודם",
+    "children": ["נועה", "מישל", "גליה"],
+    "location_notes": "נתיבות 7, חדרה (בדניה ליד בית ספר מוריה)",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": "ביום חמישי יש לאסוף את שירה"
+  },
+  {
+    "name": "גן לוטם",
+    "children": ["אמילי"],
+    "location_notes": "נחל פרת 2, חדרה (איפה שהיה פעם טיומה)",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן שלדג",
+    "children": ["אלון"],
+    "location_notes": "ההגנה 25, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן הדר",
+    "children": ["אורי"],
+    "location_notes": "חנה סנש 2, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "גן גליל",
+    "children": ["גיא"],
+    "location_notes": "חנה סנש 2, חדרה",
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "בית ספר הפאק",
+    "children": ["יאן", "לני"],
+    "location_notes": null,
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  },
+  {
+    "name": "בית ספר הלב",
+    "children": ["מוריה", "חברה של מוריה"],
+    "location_notes": null,
+    "floor": null,
+    "entrance_code": null,
+    "schedule_notes": null
+  }
+]
